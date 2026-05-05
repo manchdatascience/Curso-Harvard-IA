@@ -1,0 +1,105 @@
+"""
+Juego en terminal - Versión SUPER SIMPLE (casillas del 1 al 9)
+Ejecuta: python play.py
+"""
+
+from tictactoe import *
+
+def print_board_simple(board):
+    """Imprime el tablero con números de casilla"""
+    print("\n  ┌───┬───┬───┐")
+    num = 1
+    for i in range(3):
+        print("  │", end="")
+        for j in range(3):
+            if board[i][j] is None:
+                print(f" {num} │", end="")
+            else:
+                print(f" {board[i][j]} │", end="")
+            num += 1
+        print()
+        if i < 2:
+            print("  ├───┼───┼───┤")
+    print("  └───┴───┴───┘")
+
+def number_to_position(num):
+    """Convierte número 1-9 a coordenadas (fila, columna)"""
+    if num < 1 or num > 9:
+        return None
+    num -= 1  # Convertir a 0-8
+    row = num // 3
+    col = num % 3
+    return (row, col)
+
+def play_terminal_simple():
+    board = initial_state()
+    
+    print("\n" + "="*50)
+    print("        TRES EN RAYA VS IA (MODO FÁCIL)")
+    print("="*50)
+    print("\n📌 TÚ = X | 🤖 IA = O")
+    print("\n🎮 Las casillas están numeradas así:")
+    print("  ┌───┬───┬───┐")
+    print("  │ 1 │ 2 │ 3 │")
+    print("  ├───┼───┼───┤")
+    print("  │ 4 │ 5 │ 6 │")
+    print("  ├───┼───┼───┤")
+    print("  │ 7 │ 8 │ 9 │")
+    print("  └───┴───┴───┘")
+    print("\n👉 Solo escribe el número de la casilla (1-9)")
+    print("   Escribe '0' o 'salir' para terminar\n")
+    
+    while not terminal(board):
+        print_board_simple(board)
+        print(f"\n🎯 Turno de: {player(board)}")
+        
+        if player(board) == X:
+            # Turno humano
+            while True:
+                try:
+                    move_str = input("👉 Elige una casilla (1-9): ")
+                    
+                    if move_str.lower() in ['0', 'salir', 'quit', 'exit']:
+                        print("👋 ¡Hasta luego!")
+                        return
+                    
+                    num = int(move_str)
+                    move = number_to_position(num)
+                    
+                    if move is None:
+                        print("❌ Número inválido. Usa 1-9")
+                        continue
+                    
+                    if move in actions(board):
+                        board = result(board, move)
+                        break
+                    else:
+                        print(f"❌ Casilla {num} ya está ocupada. Elige otra")
+                except ValueError:
+                    print("❌ Entrada inválida. Escribe un número del 1 al 9")
+                except KeyboardInterrupt:
+                    print("\n👋 ¡Hasta luego!")
+                    return
+        else:
+            # Turno IA
+            print("🤖 IA pensando...")
+            move = minimax(board)
+            num = move[0] * 3 + move[1] + 1
+            board = result(board, move)
+            print(f"🤖 IA juega en casilla: {num}")
+    
+    # Juego terminado
+    print_board_simple(board)
+    win = winner(board)
+    
+    print("\n" + "="*50)
+    if win == X:
+        print("🎉 ¡FELICIDADES! ¡HAS GANADO! 🎉")
+    elif win == O:
+        print("😅 La IA ha ganado... ¡Sigue practicando!")
+    else:
+        print("🤝 ¡Es un empate! ¡Muy bien jugado! 🤝")
+    print("="*50)
+
+if __name__ == "__main__":
+    play_terminal_simple()
